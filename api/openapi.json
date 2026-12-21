@@ -1,0 +1,1646 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Puzed Platform API (the part the puzed CLI uses)",
+    "version": "1"
+  },
+  "paths": {
+    "/api/v1/kubernetes/clusters": {
+      "get": {
+        "operationId": "list-kubernetes-clusters",
+        "summary": "List Kubernetes clusters",
+        "parameters": [
+          {
+            "example": 50,
+            "explode": false,
+            "in": "query",
+            "name": "page_size",
+            "schema": {
+              "default": 50,
+              "format": "int64",
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "example": "eyJpZCI6IjAxOGY2YjFjIn0",
+            "explode": false,
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "example": "-created_at",
+            "explode": false,
+            "in": "query",
+            "name": "sort",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KubernetesClustersResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/kubernetes/clusters/{id}/kubeconfig": {
+      "post": {
+        "operationId": "create-kubernetes-kubeconfig",
+        "summary": "Issue a kubeconfig",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateKubeconfigRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KubeconfigResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/kubernetes/clusters/{id}/nodes": {
+      "get": {
+        "operationId": "list-kubernetes-nodes",
+        "summary": "List cluster nodes",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KubernetesNodesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "operationId": "get-me",
+        "summary": "Current principal",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/private-network": {
+      "get": {
+        "operationId": "get-private-network",
+        "summary": "Get the private network",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivateNetworkResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/private-network/members": {
+      "post": {
+        "operationId": "create-private-network-member",
+        "summary": "Add a worker or a device to the private network",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePrivateNetworkMemberRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivateNetworkMemberResponse"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/private-network/members/{id}": {
+      "delete": {
+        "operationId": "delete-private-network-member",
+        "summary": "Remove a worker or revoke a device",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivateNetworkMemberRemovedResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/private-network/members/{id}/config": {
+      "get": {
+        "operationId": "get-private-network-device-config",
+        "summary": "Get a device's configuration",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivateNetworkDeviceConfigResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workers": {
+      "get": {
+        "operationId": "list-workers",
+        "summary": "List workers",
+        "parameters": [
+          {
+            "example": 50,
+            "explode": false,
+            "in": "query",
+            "name": "page_size",
+            "schema": {
+              "default": 50,
+              "format": "int64",
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "example": "eyJpZCI6IjAxOGY2YjFjIn0",
+            "explode": false,
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "example": "-created_at",
+            "explode": false,
+            "in": "query",
+            "name": "sort",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "enum": [
+                "online",
+                "offline"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "example": "tier=fast",
+            "explode": false,
+            "in": "query",
+            "name": "label",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "example": "x86_64",
+            "explode": false,
+            "in": "query",
+            "name": "arch",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "placeable",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "min_memory_total_bytes",
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "min_storage_free_bytes",
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkersResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CreateKubeconfigRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "direct": {
+            "type": "boolean"
+          },
+          "ttl_seconds": {
+            "format": "int64",
+            "maximum": 86400,
+            "minimum": 600,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "CreatePrivateNetworkMemberRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "accept_routes": {
+            "type": "boolean"
+          },
+          "endpoint": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "worker",
+              "device"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "public_key": {
+            "type": "string"
+          },
+          "routes": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "worker_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "KubeconfigResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "context": {
+            "type": "string"
+          },
+          "credential_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "direct": {
+            "type": "boolean"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "kubeconfig": {
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "admin",
+              "view"
+            ],
+            "type": "string"
+          },
+          "server": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kubeconfig",
+          "server",
+          "context",
+          "role",
+          "direct",
+          "expires_at"
+        ],
+        "type": "object"
+      },
+      "KubernetesCluster": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "created_by": {
+            "type": "string"
+          },
+          "distribution": {
+            "enum": [
+              "k3s"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 30,
+            "pattern": "^[a-z0-9]([a-z0-9-]{0,28}[a-z0-9])?$",
+            "type": "string"
+          },
+          "node_count": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "node_image_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "operation": {
+            "$ref": "#/components/schemas/KubernetesClusterOperation"
+          },
+          "pod_cidr": {
+            "type": "string"
+          },
+          "ready_node_count": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "resource_version": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "server_address": {
+            "type": "string"
+          },
+          "service_cidr": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "creating",
+              "ready",
+              "degraded",
+              "upgrading",
+              "error",
+              "deleting"
+            ],
+            "type": "string"
+          },
+          "state_reason": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updated_by": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "distribution",
+          "version",
+          "state",
+          "pod_cidr",
+          "service_cidr",
+          "node_count",
+          "ready_node_count",
+          "resource_version",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "KubernetesClusterOperation": {
+        "additionalProperties": false,
+        "properties": {
+          "cluster_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "created_by": {
+            "type": "string"
+          },
+          "error_code": {
+            "type": "string"
+          },
+          "error_message": {
+            "type": "string"
+          },
+          "finished_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "create",
+              "add_pool",
+              "update_pool",
+              "delete_pool",
+              "upgrade",
+              "replace_node",
+              "delete"
+            ],
+            "type": "string"
+          },
+          "node_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "node_pool_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "running",
+              "succeeded",
+              "failed",
+              "canceled"
+            ],
+            "type": "string"
+          },
+          "target_version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "cluster_id",
+          "kind",
+          "status",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "KubernetesClustersResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/KubernetesCluster"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "next_cursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "KubernetesNode": {
+        "additionalProperties": false,
+        "properties": {
+          "cluster_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "log_tail": {
+            "type": "string"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "machine_name": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "node_name": {
+            "type": "string"
+          },
+          "node_pool_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "operation_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "ready": {
+            "type": "boolean"
+          },
+          "replaces_node_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "resource_version": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "provisioning",
+              "joining",
+              "ready",
+              "not_ready",
+              "draining",
+              "deleting",
+              "error"
+            ],
+            "type": "string"
+          },
+          "step": {
+            "enum": [
+              "create_machine",
+              "wait_machine",
+              "install",
+              "join",
+              "wait_ready",
+              "apply_labels",
+              "done",
+              "upgrade",
+              "drain",
+              "remove_node",
+              "destroy_machine",
+              "wait_machine_gone"
+            ],
+            "type": "string"
+          },
+          "step_attempt": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "worker_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "cluster_id",
+          "node_pool_id",
+          "machine_name",
+          "state",
+          "version",
+          "ready",
+          "step",
+          "step_attempt",
+          "resource_version",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "KubernetesNodesResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/KubernetesNode"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "Me": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "effective_scopes": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "email": {
+            "format": "email",
+            "type": "string"
+          },
+          "key": {
+            "$ref": "#/components/schemas/MeAPIKey"
+          },
+          "name": {
+            "type": "string"
+          },
+          "org": {
+            "$ref": "#/components/schemas/MeOrg"
+          },
+          "principal_type": {
+            "enum": [
+              "oidc_user",
+              "api_key",
+              "recovery_session"
+            ],
+            "type": "string"
+          },
+          "recovery": {
+            "$ref": "#/components/schemas/MeRecovery"
+          },
+          "sub": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "principal_type",
+          "org",
+          "effective_scopes"
+        ],
+        "type": "object"
+      },
+      "MeAPIKey": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "prefix": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "prefix"
+        ],
+        "type": "object"
+      },
+      "MeOrg": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "provisioning",
+              "ready",
+              "migrating",
+              "error",
+              "disabled"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "status"
+        ],
+        "type": "object"
+      },
+      "MeRecovery": {
+        "additionalProperties": false,
+        "properties": {
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expires_at"
+        ],
+        "type": "object"
+      },
+      "PrivateNetwork": {
+        "additionalProperties": false,
+        "properties": {
+          "cidr": {
+            "type": "string"
+          },
+          "dns_suffix": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "exists": {
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "indirect_pairs": {
+            "items": {
+              "$ref": "#/components/schemas/PrivateNetworkPair"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "listen_port": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/PrivateNetworkMember"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "mtu": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "relay_member_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "resource_version": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updated_by": {
+            "type": "string"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "exists",
+          "enabled",
+          "cidr",
+          "listen_port",
+          "mtu",
+          "dns_suffix",
+          "version",
+          "resource_version",
+          "members",
+          "indirect_pairs"
+        ],
+        "type": "object"
+      },
+      "PrivateNetworkDeviceConfigResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "config": {
+            "type": "string"
+          },
+          "filename": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "config",
+          "filename"
+        ],
+        "type": "object"
+      },
+      "PrivateNetworkMember": {
+        "additionalProperties": false,
+        "properties": {
+          "accept_routes": {
+            "type": "boolean"
+          },
+          "address": {
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "created_by": {
+            "type": "string"
+          },
+          "dns_name": {
+            "type": "string"
+          },
+          "endpoint": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "key_fingerprint": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "worker",
+              "device"
+            ],
+            "type": "string"
+          },
+          "last_handshake": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "public_key": {
+            "type": "string"
+          },
+          "relay": {
+            "type": "boolean"
+          },
+          "resource_version": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "routes": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/PrivateNetworkWorkerStatus"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "worker_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "address",
+          "accept_routes",
+          "routes",
+          "relay",
+          "resource_version",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "PrivateNetworkMemberRemovedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "type": "object"
+      },
+      "PrivateNetworkMemberResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "config": {
+            "type": "string"
+          },
+          "member": {
+            "$ref": "#/components/schemas/PrivateNetworkMember"
+          }
+        },
+        "required": [
+          "member"
+        ],
+        "type": "object"
+      },
+      "PrivateNetworkPair": {
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "b": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "via": {
+            "enum": [
+              "relay",
+              "unreachable"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "a",
+          "b",
+          "via"
+        ],
+        "type": "object"
+      },
+      "PrivateNetworkPeerStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "endpoint": {
+            "type": "string"
+          },
+          "latest_handshake": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "public_key": {
+            "type": "string"
+          },
+          "rx_bytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "tx_bytes": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "public_key",
+          "rx_bytes",
+          "tx_bytes"
+        ],
+        "type": "object"
+      },
+      "PrivateNetworkResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "private_network": {
+            "$ref": "#/components/schemas/PrivateNetwork"
+          }
+        },
+        "required": [
+          "private_network"
+        ],
+        "type": "object"
+      },
+      "PrivateNetworkSkippedRoute": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "route",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "PrivateNetworkWorkerStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "applied_version": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "dns_error": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "peers": {
+            "items": {
+              "$ref": "#/components/schemas/PrivateNetworkPeerStatus"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "reported_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "rollback_reason": {
+            "type": "string"
+          },
+          "skipped_routes": {
+            "items": {
+              "$ref": "#/components/schemas/PrivateNetworkSkippedRoute"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "state": {
+            "enum": [
+              "pending",
+              "not_configured",
+              "applying",
+              "confirming",
+              "applied",
+              "rolled_back",
+              "failed",
+              "unsupported"
+            ],
+            "type": "string"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "state",
+          "version",
+          "applied_version",
+          "skipped_routes",
+          "peers"
+        ],
+        "type": "object"
+      },
+      "Worker": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "agent_version": {
+            "type": "string"
+          },
+          "arch": {
+            "type": "string"
+          },
+          "capabilities": {},
+          "cpu_cores": {
+            "format": "int32",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "cpu_model": {
+            "type": "string"
+          },
+          "cpu_overcommit_ratio": {
+            "format": "double",
+            "maximum": 100,
+            "minimum": 0.1,
+            "type": "number"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "draining": {
+            "type": "boolean"
+          },
+          "fault_state": {
+            "enum": [
+              "ok",
+              "error"
+            ],
+            "type": "string"
+          },
+          "host_addresses": {
+            "items": {
+              "$ref": "#/components/schemas/WorkerHostAddress"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "host_power_state": {
+            "enum": [
+              "restarting",
+              "shutting_down"
+            ],
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "last_heartbeat_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "libvirt_version": {
+            "type": "string"
+          },
+          "memory_overcommit_ratio": {
+            "format": "double",
+            "maximum": 100,
+            "minimum": 0.1,
+            "type": "number"
+          },
+          "memory_total_bytes": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "orphaned_storage": {
+            "$ref": "#/components/schemas/WorkerOrphanedStorage"
+          },
+          "reserve_stopped_machines": {
+            "type": "boolean"
+          },
+          "resource_version": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "online",
+              "offline"
+            ],
+            "type": "string"
+          },
+          "status_reason": {
+            "type": "string"
+          },
+          "storage_free_bytes": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "storage_total_bytes": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "update_error": {
+            "type": "string"
+          },
+          "update_status": {
+            "enum": [
+              "available",
+              "updating"
+            ],
+            "type": "string"
+          },
+          "update_version": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "hostname",
+          "address",
+          "status",
+          "draining",
+          "fault_state",
+          "last_heartbeat_at",
+          "arch",
+          "cpu_cores",
+          "memory_total_bytes",
+          "storage_total_bytes",
+          "storage_free_bytes",
+          "agent_version",
+          "host_addresses",
+          "labels",
+          "memory_overcommit_ratio",
+          "cpu_overcommit_ratio",
+          "reserve_stopped_machines",
+          "resource_version",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "WorkerHostAddress": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "interface": {
+            "type": "string"
+          },
+          "prefix_length": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "interface",
+          "address",
+          "prefix_length"
+        ],
+        "type": "object"
+      },
+      "WorkerOrphanedStorage": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "grace_seconds": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "mode": {
+            "enum": [
+              "reclaim",
+              "report"
+            ],
+            "type": "string"
+          },
+          "orphan_bytes": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "orphan_count": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "orphans": {
+            "items": {
+              "$ref": "#/components/schemas/WorkerOrphanedStorageEntry"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "reclaimed_bytes": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "reclaimed_count": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "unattributed_bytes": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "unattributed_count": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "mode",
+          "grace_seconds",
+          "orphan_count",
+          "orphan_bytes",
+          "orphans",
+          "unattributed_count",
+          "unattributed_bytes",
+          "reclaimed_count",
+          "reclaimed_bytes"
+        ],
+        "type": "object"
+      },
+      "WorkerOrphanedStorageEntry": {
+        "additionalProperties": false,
+        "properties": {
+          "bytes": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "machine_directory",
+              "disk_file"
+            ],
+            "type": "string"
+          },
+          "modified_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "orphaned_since": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "reclaim_after": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "path",
+          "bytes",
+          "modified_at",
+          "orphaned_since"
+        ],
+        "type": "object"
+      },
+      "WorkersResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Worker"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "next_cursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}
