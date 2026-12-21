@@ -1,12 +1,15 @@
-# A pushed version tag becomes a GitHub release: binaries built here from the tagged source, their
-# checksums, a signed record of what built them, and the version's CHANGELOG.md section as notes.
+# Every push to main is tested, and when its commits since the last release include a `feat:`,
+# `fix:` or breaking change, semantic-release picks the next version, builds the binaries here from
+# that commit, and publishes a GitHub release: notes from the commits, the binaries and SHA256SUMS
+# attached, and a signed record of what built each binary. It commits nothing back, so the Gitea
+# mirror is never refused; the version tag lives on GitHub.
 name: Release
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
 permissions: {}
 concurrency:
-  group: release-${{ github.ref }}
+  group: release
   cancel-in-progress: false
 jobs:
   release:
@@ -15,11 +18,10 @@ jobs:
       contents: write
       id-token: write
       attestations: write
-    env:
-      TAG: ${{ github.ref_name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
@@ -27,20 +29,15 @@ jobs:
           cache: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "24"
-      - name: Read the release notes
-        run: scripts/release-notes.sh "$TAG" > "$RUNNER_TEMP/notes.md"
+          node-version: "26"
       - run: make test
-      - run: make build VERSION="$TAG"
-      - name: Check the built version
-        run: |
-          ./dist/puzed-linux-amd64 version | tee /dev/stderr | grep -qxF "Client: $TAG"
-      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+      - run: npm ci --prefix tools/release --ignore-scripts --no-audit --no-fund --allow-remote=all
+      - id: release
+        name: Release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: tools/release/node_modules/.bin/semantic-release
+      - if: steps.release.outputs.version != ''
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: dist/puzed-*
-      - name: Publish
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "$TAG" dist/puzed-* dist/SHA256SUMS --repo "$GITHUB_REPOSITORY" \
-            --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"

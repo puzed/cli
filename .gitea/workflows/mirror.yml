@@ -1,10 +1,10 @@
-# Copies main and version tags to github.com/puzed/cli, where releases are built. It never forces:
-# if GitHub has commits this repository does not, it fails instead of overwriting them.
+# Copies main to github.com/puzed/cli, where every push is released (.github/workflows/release.yml).
+# It never forces: if GitHub has commits this repository does not, it fails instead of overwriting
+# them. Version tags are made on GitHub by the release, so none are pushed from here.
 name: Mirror to GitHub
 on:
   push:
     branches: [main]
-    tags: ["v*"]
 concurrency:
   group: mirror
   cancel-in-progress: false

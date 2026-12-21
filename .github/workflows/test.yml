@@ -1,7 +1,6 @@
 name: Test
+# Pushes to main are tested by release.yml.
 on:
-  push:
-    branches: [main]
   pull_request:
 permissions:
   contents: read

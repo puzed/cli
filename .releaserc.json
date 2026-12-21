@@ -1,0 +1,30 @@
+{
+  "branches": ["main"],
+  "tagFormat": "v${version}",
+  "plugins": [
+    ["@semantic-release/commit-analyzer", { "preset": "conventionalcommits" }],
+    ["@semantic-release/release-notes-generator", { "preset": "conventionalcommits" }],
+    [
+      "@semantic-release/exec",
+      {
+        "prepareCmd": "make build VERSION=v${nextRelease.version} && ./dist/puzed-linux-amd64 version | grep -qxF 'Client: v${nextRelease.version}'",
+        "successCmd": "echo 'version=v${nextRelease.version}' >> \"$GITHUB_OUTPUT\""
+      }
+    ],
+    [
+      "@semantic-release/github",
+      {
+        "assets": [
+          { "path": "dist/puzed-linux-amd64" },
+          { "path": "dist/puzed-linux-arm64" },
+          { "path": "dist/puzed-darwin-amd64" },
+          { "path": "dist/puzed-darwin-arm64" },
+          { "path": "dist/SHA256SUMS" }
+        ],
+        "successComment": false,
+        "failComment": false,
+        "releasedLabels": false
+      }
+    ]
+  ]
+}

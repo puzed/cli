@@ -7,4 +7,5 @@
 - The API key never appears in output, errors or argv. Usage errors do not echo arguments or flag values, since a pasted key can land there.
 - Never edit `internal/apiclient/zz_generated.go`; see the README.
 - Builds stay static (`CGO_ENABLED=0`) and reproducible. Puzed Platform bundles release binaries by checksum, so never change a published release: publish a new version.
+- Commit messages are Conventional Commits: they decide the next version (`fix:` patch, `feat:` minor, `!` major). Never tag or write release notes by hand, and never commit release output back.
 - Run `make test` before pushing.

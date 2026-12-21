@@ -63,7 +63,7 @@ make build   # binaries for every platform in dist/
 
 `internal/apiclient/zz_generated.go` is generated from `api/openapi.json`. To use a new API operation, add it to the list in `tools/gen-client.mjs` and run `node tools/gen-client.mjs https://<your Puzed Platform>/openapi.json`.
 
-To release, add a section for the version to `CHANGELOG.md`, then push a tag such as `v0.2.0`.
+Releases are automatic. Every push to `main` that adds a `feat:` or `fix:` commit, or a breaking change (`feat!:`), publishes the next version to [Releases](https://github.com/puzed/cli/releases), with notes from the commits. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/); `docs:`, `ci:`, `test:` and `chore:` commits do not release.
 
 ## License
 
